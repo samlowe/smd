@@ -1,0 +1,38 @@
+# Maintainer: Sam Lowe
+pkgname=smd
+pkgver=0.3.20
+pkgrel=1
+pkgdesc="Simple Markdown Viewer"
+arch=('x86_64')
+url="https://github.com/digitalcomposite/smd"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'librsvg')
+makedepends=('rust' 'pkgconf' 'base-devel')
+source=()
+_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+build() {
+  cargo build --release --locked \
+    --manifest-path "$_repo/src-tauri/Cargo.toml" \
+    --features tauri/custom-protocol \
+    --target-dir "$srcdir/target"
+}
+
+package() {
+  install -Dm755 "$srcdir/target/release/smd" "$pkgdir/usr/bin/smd"
+  install -Dm644 "$_repo/src-tauri/icons/icon.png" "$pkgdir/usr/share/pixmaps/smd.png"
+  install -Dm644 "$_repo/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  cat > "$srcdir/smd.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=smd
+Comment=Simple Markdown Viewer
+Exec=smd %F
+Icon=smd
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/markdown;text/x-markdown;
+EOF
+  install -Dm644 "$srcdir/smd.desktop" "$pkgdir/usr/share/applications/smd.desktop"
+}

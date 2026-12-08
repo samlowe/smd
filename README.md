@@ -93,13 +93,22 @@ sudo dnf install webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel librs
 
 #### Arch Linux
 
+The repository includes a PKGBUILD that builds smd from your working tree and installs it with pacman, so it can be removed cleanly later:
+
 ```sh
-sudo pacman -S webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg
+cd packaging/arch
+makepkg -si
 ```
 
-Then build:
+- `-s` installs the build dependencies with pacman
+- `-i` installs the built package
+
+To update, pull the changes and run `makepkg -si` again. To remove smd, run `sudo pacman -R smd`.
+
+To build without installing, use the manual steps instead:
 
 ```sh
+sudo pacman -S webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg
 npm install
 cargo tauri build
 ```
